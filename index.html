@@ -1,0 +1,259 @@
+<title>End-to-end flow — new PCC APIs referenced</title>
+<style>
+  :root {
+    --bg: #F3F5F9;
+    --surface: #FFFFFF;
+    --ink: #171B29;
+    --muted: #5B6479;
+    --border: #D8DCE6;
+
+    --purple: #9B3FD1;
+    --purple-ink: #FFFFFF;
+    --green: #3FBE63;
+    --green-ink: #142317;
+    --orange: #F2A73B;
+    --orange-ink: #2B1E05;
+
+    --clear: #1F8F4E;
+    --conditional: #B27A00;
+    --blocked: #C43D3D;
+    --newapi: #2F6FB0;
+
+    --font-display: ui-serif, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10121A; --surface: #171A24; --ink: #E7E9F2; --muted: #9BA2B8; --border: #2B3040;
+      --purple: #A855D9; --green: #34A758; --green-ink: #0D1710; --orange: #E0982F; --orange-ink: #201502;
+      --clear: #4CBB74; --conditional: #D9A441; --blocked: #E2645F; --newapi: #5FA8DE;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #10121A; --surface: #171A24; --ink: #E7E9F2; --muted: #9BA2B8; --border: #2B3040;
+    --purple: #A855D9; --green: #34A758; --green-ink: #0D1710; --orange: #E0982F; --orange-ink: #201502;
+    --clear: #4CBB74; --conditional: #D9A441; --blocked: #E2645F; --newapi: #5FA8DE;
+  }
+  :root[data-theme="light"] {
+    --bg: #F3F5F9; --surface: #FFFFFF; --ink: #171B29; --muted: #5B6479; --border: #D8DCE6;
+    --purple: #9B3FD1; --green: #3FBE63; --green-ink: #142317; --orange: #F2A73B; --orange-ink: #2B1E05;
+    --clear: #1F8F4E; --conditional: #B27A00; --blocked: #C43D3D; --newapi: #2F6FB0;
+  }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); }
+
+  .top { max-width: 1300px; margin: 0 auto; padding: 2.25rem 1.75rem 0.5rem; }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--purple); margin: 0 0 0.5rem;
+  }
+  h1 {
+    font-family: var(--font-display); font-weight: 600; font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+    margin: 0 0 1rem; text-wrap: balance; letter-spacing: -0.01em;
+  }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem;
+    padding: 0.75rem 1rem; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; font-size: 0.78rem; margin-bottom: 0.5rem;
+  }
+  .legend-item { display: flex; align-items: center; gap: 0.45rem; color: var(--muted); white-space: nowrap; }
+  .swatch { width: 0.6rem; height: 0.6rem; border-radius: 3px; flex: none; }
+  .swatch.pill { border-radius: 999px; }
+  .dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; flex: none; display: inline-block; }
+
+  .canvas-wrap { overflow-x: auto; padding: 2.5rem 1.75rem 4rem; }
+  .canvas {
+    display: grid;
+    grid-template-columns: repeat(12, 252px);
+    grid-template-rows: auto auto;
+    column-gap: 2.6rem;
+    row-gap: 1.5rem;
+    width: max-content;
+    margin: 0 auto;
+  }
+
+  .trunk {
+    grid-row: 1;
+    position: relative;
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    font-weight: 700;
+    font-size: 0.86rem;
+    line-height: 1.35;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 78px;
+  }
+  .trunk:not(.last)::after {
+    content: "→";
+    position: absolute;
+    right: -2.15rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.2rem;
+    color: var(--muted);
+  }
+  .trunk.purple { background: var(--purple); color: var(--purple-ink); }
+  .trunk.green { background: var(--green); color: var(--green-ink); text-align: left; }
+
+  .branch-cluster {
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.55rem;
+  }
+  .branch-cluster::before {
+    content: "";
+    display: block;
+    width: 2px;
+    height: 1.1rem;
+    background: var(--border);
+    margin: 0 auto;
+  }
+
+  .b-box { border-radius: 8px; padding: 0.6rem 0.75rem; font-size: 0.74rem; line-height: 1.4; }
+  .b-box.purple { background: var(--purple); color: var(--purple-ink); font-weight: 700; text-align: center; }
+  .b-box.green { background: var(--green); color: var(--green-ink); }
+  .b-box.orange { background: var(--orange); color: var(--orange-ink); border-radius: 999px; text-align: center; font-weight: 700; }
+
+  .b-box .b-label {
+    display: block; font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.06em;
+    text-transform: uppercase; opacity: 0.85; margin-bottom: 0.3rem;
+  }
+  .b-box ul { margin: 0.3rem 0 0; padding-left: 1rem; }
+  .b-box li { margin-bottom: 0.15rem; }
+  .b-box .sub-api {
+    margin-top: 0.45rem; padding-top: 0.45rem; border-top: 1px solid rgba(0,0,0,0.12);
+    display: flex; flex-wrap: wrap; gap: 0.35rem 0.7rem;
+    font-family: var(--font-mono); font-size: 0.66rem;
+  }
+  .flag { display: inline-flex; align-items: center; gap: 0.35em; white-space: nowrap; }
+
+  footer.note {
+    max-width: 1300px; margin: 0 auto; padding: 0 1.75rem 3rem; font-size: 0.78rem; color: var(--muted);
+  }
+</style>
+
+<div class="top">
+  <p class="eyebrow">ChartMate · Workflow Map</p>
+  <h1>End-to-end flow — new PCC APIs referenced</h1>
+  <div class="legend">
+    <div class="legend-item"><span class="swatch" style="background:var(--purple)"></span>Workflow step</div>
+    <div class="legend-item"><span class="swatch" style="background:var(--green)"></span>PCC data / API</div>
+    <div class="legend-item"><span class="swatch pill" style="background:var(--orange)"></span>Guardrail / note</div>
+    <div class="legend-item"><span class="dot" style="background:var(--newapi)"></span>New PCC API</div>
+  </div>
+</div>
+
+<div class="canvas-wrap">
+  <div class="canvas">
+
+    <!-- C1 -->
+    <div class="trunk green" style="grid-column:1">PCC Configuration: Tag Organization and Facility for the HCP</div>
+
+    <!-- C2 -->
+    <div class="trunk purple" style="grid-column:2">Authentication and Onboarding</div>
+    <div class="branch-cluster" style="grid-column:2">
+      <div class="b-box purple">Healthcare Professional Logs In</div>
+      <div class="b-box green">
+        <div class="sub-api">
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Practitioners</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>POST Match Patient</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Org Master Patients</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- C3 -->
+    <div class="trunk purple" style="grid-column:3">Patient Management: Search a Patient</div>
+    <div class="branch-cluster" style="grid-column:3">
+      <div class="b-box green">Sync Patient List from PCC Facility
+        <div class="sub-api">
+          <span>• FetchAllPatients</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Patient Contact</span>
+        </div>
+      </div>
+      <div class="b-box orange">Patient will always be pulled from PCC, no patient addition/deletion in ChartMate</div>
+    </div>
+
+    <!-- C4 -->
+    <div class="trunk purple" style="grid-column:4">Capture Patient Encounter</div>
+    <div class="branch-cluster" style="grid-column:4">
+      <div class="b-box green">
+        <span class="b-label">For the particular patient</span>
+        <ul>
+          <li>Patient Details, Latest Vitals</li>
+          <li>Labs, Imaging</li>
+          <li>Medical History, Immunizations</li>
+          <li>Allergens, Previous Diagnosis, Medications</li>
+        </ul>
+        <div class="sub-api">
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Nutrition Orders</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Supplement Orders</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Coverage</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Episode of Care – Medicare A</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Episode of Care – Medicare B</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Episode of Care – Medicare D</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Episode of Care – Medicaid</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Episode of Care – Managed Care</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Episode of Care – Private</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Episode of Care – Outpatient</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Episode of Care – Other</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Focus</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Care Profile</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Care Plan Kardexes</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Advance Directives</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Privacy Consents</span>
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>GET Therapy Tracks</span>
+        </div>
+      </div>
+      <div class="b-box orange">Vitals will always be fetched via PCC</div>
+    </div>
+
+    <!-- C5 -->
+    <div class="trunk purple" style="grid-column:5">Validate the information from Encounter and add any more specific information from the encounter<br><em>(AUTO FILL FORM STAGE)</em></div>
+
+    <!-- C6 -->
+    <div class="trunk purple" style="grid-column:6">Generate a preliminary note<br><em>(NOTE WITH PLACEHOLDERS)</em></div>
+    <div class="branch-cluster" style="grid-column:6">
+      <div class="b-box orange">Immunizations and related documentation will be weighed in to evaluate and assign MIPS measures for the note</div>
+    </div>
+
+    <!-- C7 -->
+    <div class="trunk purple" style="grid-column:7">AI Powered Note Generation, where additional information can be prompted to the end user by providing suggestions to ensure the note is as specific as possible</div>
+
+    <!-- C8 -->
+    <div class="trunk purple" style="grid-column:8">Generated Note is then summarized, Evaluated for Audit-readiness, Clinical Document Integrity, And flag anything that is missing or identify gaps</div>
+
+    <!-- C9 -->
+    <div class="trunk purple" style="grid-column:9">Medical Coding suggestions are also provided via AI powered calls — ICD-10 codes, MIPS measures and Preventive Measures</div>
+
+    <!-- C10 -->
+    <div class="trunk purple" style="grid-column:10">Finally the note is tagged with Relevant CPT code for billing purpose. And the end user signs off with a disclaimer that all the information entered is to the best of his knowledge accurate</div>
+    <div class="branch-cluster" style="grid-column:10">
+      <div class="b-box green">Post Progress Notes • Post Document</div>
+      <div class="b-box green">
+        <div class="sub-api">
+          <span class="flag"><span class="dot" style="background:var(--newapi)"></span>PATCH Strike Out Progress Notes And Encounter Notes</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- C11 -->
+    <div class="trunk purple" style="grid-column:11">This note is then stored in the specific patient record, which can be accessed via patient history</div>
+
+    <!-- C12 -->
+    <div class="trunk green last" style="grid-column:12">ProgressNote for the Patient is updated in the PCC Server</div>
+
+  </div>
+</div>
+
+<footer class="note">
+  New PCC APIs are referenced at the point in the flow where they'd be pulled, each marked with a single dot.
+</footer>
